@@ -3,9 +3,18 @@ on:
   push:
     branches: [ main, master ]
   workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -31,3 +40,17 @@ jobs:
           name: assem-app-apk
           path: assem-google-play-package/assem-app.apk
           retention-days: 30
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: "تطبيق عاصم v1.0.0"
+          body: "الإصدار المجاني من تطبيق عاصم للأندرويد — اضغط على assem-app.apk بالأسفل للتحميل والتثبيت مباشرة."
+          files: assem-google-play-package/assem-app.apk
+      - name: Upload web app for GitHub Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: assem-google-play-package/www
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
